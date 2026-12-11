@@ -228,11 +228,32 @@ ad(x,z,13,13);
 }
 const port=(a,ad,x,z,cr)=>{if(cr){[-8,8].forEach(s=>bx(a,12,x+s,0,z,1.2,28,1.2));bx(a,12,x,28,z,24,1.5,1.5);bx(a,4,x+10,24,z,1,4,1);return}if(R()<.4){bx(a,9,x,0,z,20,9,20);bx(a,4,x,9,z,21,.6,21)}else for(let r=0;r<5;r++)for(let s=0;s<1+(R()*3|0);s++)bx(a,10+(R()*3|0),x,s*2.6,z-8+r*4,12,2.6,2.4);ad(x,z,20,20)};
 const palm=(a,x,z)=>{cy(a,7,x,0,z,.6,8,6,.35);for(let k=0;k<5;k++){const l=bx(a,8,x,8,z,5,.12,1.2);l.position.x+=cos(k*1.256)*2.2;l.position.z+=sin(k*1.256)*2.2;l.rotation.y=-k*1.256}cy(a,3,x+6,0,z+3,.15,2.6,5);cy(a,10,x+6,2.6,z+3,4,.4,10,.5)};
+function streetFurniture(a,x,z){
+ // Banc public, assise bois et pieds métalliques
+ bx(a,9,x,.62,z,3.8,.22,.72);bx(a,9,x,.98,z-.29,3.8,.75,.18);
+ for(const side of[-1,1]){bx(a,4,x+side*1.55,.3,z,.14,.62,.14);bx(a,4,x+side*1.55,.76,z-.28,.14,.5,.14)}
+ // Poubelle de rue et borne incendie
+ cy(a,9,x+3.8,0,z,.62,1.05,10);cy(a,4,x+3.8,1.02,z,.72,.12,10);
+ cy(a,12,x-4.1,0,z+.8,.48,.8,10);cy(a,12,x-4.1,.72,z+.8,.58,.16,10);
+ // Petit panneau directionnel
+ cy(a,9,x+5.4,0,z-2,.12,2.7,8);
+ bx(a,11,x+5.4,2.25,z-2,.12,.08,1.5);
+ bx(a,11,x+5.4,1.9,z-2,.12,.08,1.5);
+}
+function busShelter(a,x,z){
+ // Abribus avec vitrage, toit fin, banc et panneau
+ bx(a,9,x,2.7,z,7,.18,2.2);bx(a,4,x,1.55,z-1.0,6.8,.12,.12);
+ for(const side of[-1,1]){bx(a,4,x+side*3.35,1.45,z,.12,2.8,2.1);bx(a,13,x+side*3.28,1.55,z,.08,2.2,1.7)}
+ bx(a,13,x,1.55,z-1.02,6.4,2.25,.08);bx(a,9,x, .72,z+.35,4.2,.18,.55);
+ bx(a,11,x,3.15,z-1.1,2.2,.55,.12);
+}
 function load(i,j){const a=BM.map(_=>[]),cx=i*P,cz=j*P,o={ms:[],ls:[],nd:[],col:[]},zn=i==3?'b':j==-3?'p':Math.abs(i)<2&&Math.abs(j)<2?'d':'r',po=PO[i+','+j],ad=(x,z,w,d)=>o.col.push({a:x-w/2,b:x+w/2,c:z-d/2,d:z+d/2});
 bx(a,{b:6,p:9,r:5,d:3}[zn],cx,0,cz,50,.1,50);
 for(const sx of[-1,1])for(const sz of[-1,1]){const x=cx+sx*12.5,z=cz+sz*12.5;if(po&&sz<0)continue;
 if(zn=='d')((i+j)&1)&&sx>0&&sz>0?pk(a,x,z):tw(a,ad,x,z);else if(zn=='r')hs(a,ad,x,z);else if(zn=='p')port(a,ad,x,z,sx>0&&sz>0);else palm(a,x+R()*4,z+R()*4)}
 for(const[x,z]of[[-24,-16],[24,16],[-24,16],[24,-16]])lamp(o,cx+x,cz+z);bin(o,cx+8,cz-23.5);bin(o,cx-9,cz+23.5);
+if(R()<.72)streetFurniture(a,cx+(R()<.5?-18:18),cz+(R()<.5?-20:20));
+if(zn==='d'&&R()<.3)busShelter(a,cx+(R()<.5?-18:18),cz+20);
 if(po){const sx=cx,sz=cz-12,k=po[0];bx(a,3,sx,0,sz+8,24,7,.6);bx(a,3,sx-12,0,sz,.6,7,16);bx(a,3,sx+12,0,sz,.6,7,16);bx(a,3,sx-7.5,0,sz-8,9,7,.6);bx(a,3,sx+7.5,0,sz-8,9,7,.6);bx(a,3,sx,5,sz-8,6,2,.6);bx(a,4,sx,7,sz,25,.5,17);bx(a,4,sx,0,sz+2.5,9,1.1,1.4);bx(a,10,sx-8,0,sz+4,1.4,2.4,9);bx(a,11,sx+8,0,sz+4,1.4,2.4,9);
 ad(sx,sz+8,24,.6);ad(sx-12,sz,.6,16);ad(sx+12,sz,.6,16);ad(sx-7.5,sz-8,9,.6);ad(sx+7.5,sz-8,9,.6);ad(sx,sz+2.5,9,1.4);
 const sg=B.MeshBuilder.CreatePlane('',{width:12,height:2.2},S);sg.position.set(sx,8.4,sz-8.4);sg.material=SGM[k]||(SGM[k]=M('#000',{emissiveTexture:DT(512,96,x=>{x.fillStyle=po[2];x.fillRect(0,0,512,96);x.fillStyle='#fff';x.font='bold 50px sans-serif';x.textAlign='center';x.fillText(po[1],256,66)}),disableLighting:true}));o.ms.push(sg);
