@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Vice City Reborn</title>
 <meta name="claude:search" content="Jeu 3D en monde ouvert jouable au toucher sur iPad. On conduit une voiture détaillée dans une ville côtière avec cycle jour-nuit, pluie, destruction de lampadaires, police, braquages de supérette et de banque, armurerie et missions. Style GTA dans le navigateur.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 :root{--h:#0b1220d9;--f:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -33,7 +34,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--f);fo
 #boot .bar{height:4px;margin-top:22px;border-radius:9px;background:linear-gradient(90deg,#18c9ef,#fff,#18c9ef);background-size:200% 100%;animation:loadbar 1.3s linear infinite}
 @keyframes loadbar{to{background-position:-200% 0}}
 @media(max-width:600px){#hud{left:7px;right:7px;gap:4px}#hud>b,#hud>span{padding:7px 8px;font-size:10px}#mt{max-width:38%}#js{left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:132px;height:132px}#kn{left:41px;top:41px}#gas{right:14px!important;bottom:20px!important;width:96px!important;height:96px!important}#brk{right:120px!important;bottom:20px!important;width:72px!important;height:72px!important}#act{right:14px!important;bottom:132px!important;width:68px!important;height:68px!important}#fire{right:94px!important;bottom:118px!important;width:68px!important;height:68px!important}#cm{right:14px!important;bottom:216px!important}}
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 html,body{font-family:Inter,system-ui,-apple-system,sans-serif}
 #hud>b,#hud>span{font-family:'Barlow Condensed',Inter,sans-serif;font-weight:800;letter-spacing:.045em;font-size:clamp(14px,1.8vw,20px);border-radius:10px;background:linear-gradient(145deg,#102b3eeb,#07131fea);border:1px solid #8adfff55;box-shadow:0 6px 22px #0007,inset 0 1px #ffffff25}
 #mt{font-family:Inter,system-ui,sans-serif;font-size:clamp(12px,1.25vw,16px)!important;font-weight:700}
@@ -141,6 +141,13 @@ pt(1.46,.06,.035,0,1.49,.62,DK);pt(1.46,.06,.035,0,1.49,-1.12,DK);
 [-1,1].forEach(side=>{pt(.045,.52,.06,side*.73,1.2,.02,DK);pt(.045,.52,.06,side*.73,1.2,-.68,DK);pt(.06,.045,.48,side*.78,1.25,-.32,RM);pt(.055,.055,.2,side*.97,.91,-.45,DK);pt(.08,.08,.08,side*1.0,1.03,.82,HL);pt(.08,.08,.08,side*1.0,1.03,-.82,tl)});
 pt(1.4,.035,.035,0,.99,2.14,RM);pt(1.35,.035,.035,0,.99,-2.14,RM);
 [-.65,-.32,0,.32,.65].forEach(x=>pt(.035,.12,.025,x,.53,2.24,RM));
+// Flares d'ailes, jantes, poignées et finitions sportives
+[-1,1].forEach(side=>[-1.3,1.3].forEach(z=>{const arch=B.MeshBuilder.CreateTorus('',{diameter:1.02,thickness:.085,tessellation:18},S);arch.rotation.z=PI/2;arch.position.set(side*1.0,.38,z);arch.material=DK;arch.parent=n;
+const hub=B.MeshBuilder.CreateCylinder('',{height:.37,diameter:.27,tessellation:12},S);hub.rotation.z=PI/2;hub.position.set(side*1.02,.38,z);hub.material=METAL;hub.parent=n;
+const cap=B.MeshBuilder.CreateCylinder('',{height:.39,diameter:.12,tessellation:12},S);cap.rotation.z=PI/2;cap.position.set(side*1.03,.38,z);cap.material=DK;cap.parent=n}));
+pt(1.75,.09,.16,0,.3,2.2,DK);pt(1.75,.09,.16,0,.3,-2.2,DK);
+pt(.12,.12,.42,-.96,.28,-1.55,DK);pt(.12,.12,.42,.96,.28,-1.55,DK);
+pt(.1,.12,.38,-.96,.28,1.55,RM);pt(.1,.12,.38,.96,.28,1.55,RM);
 if(full){pt(1.25,.06,.035,0,1.52,-.25,DK);pt(.12,.22,.1,-.72,1.08,-.25,HL);pt(.12,.22,.1,.72,1.08,-.25,HL);pt(.7,.07,.06,0,1.05,2.19,DK)}
 const sh=B.MeshBuilder.CreateGround('',{width:2.4,height:4.8},S);sh.position.y=.04;sh.material=SHM;sh.parent=n;
 let sr=null,sl=null;if(full){pt(1.5,.28,.55,0,.95,.8,DK);pt(.3,.12,.04,-.42,1.12,.72,M('#112',{emissiveColor:new C(0,.5,.6)}));[-1,1].forEach(s=>pt(.18,.12,.1,s*1.02,1.05,.7,pm));pt(1.5,.06,.4,0,1.12,-2.0,DK);[-.6,.6].forEach(x=>pt(.06,.14,.2,x,1.03,-1.95,DK));pt(.5,.12,.02,0,.55,-2.14,mc('#f4f4f4'));pt(1.0,.18,.05,0,.55,2.13,DK);[-.5,.5].forEach(x=>pt(.14,.14,.2,x,.32,-2.2,RM));const ug=B.MeshBuilder.CreateGround('',{width:2.2,height:4.4},S);ug.position.y=.06;ug.material=UG;ug.parent=n;const sw=new B.TransformNode('',S);sw.parent=ch;sw.position.set(-.42,1.05,.42);sw.rotation.x=.5;sr=new B.TransformNode('',S);sr.parent=sw;const t=B.MeshBuilder.CreateTorus('',{diameter:.38,thickness:.045,tessellation:16},S);t.rotation.x=PI/2;t.material=DK;t.parent=sr;pt(.34,.03,.03,0,0,0,DK,sr);
@@ -241,12 +248,12 @@ let px=-64,pz=36,ph=0,ws=0,inCar=false,intro=1,it=0,cm=0,camY=PI/2,camP=.35,camL
 const pos={x:0,z:0},pl=human('#2a6fdb');
 let car=mkCar('#c8102e',1);car.x=-52;car.z=32;car.h=PI/2;
 const MS=[
-{t:'Rejoindre Lena au garage',a:['Sunny : “Trois ans… Coralis Bay sent toujours le sel et l’essence. Lena m’attend au garage.”'],at:[-64,40],r:8,rw:100,b:['Lena : “Sunny ! Mako, le patron du port, détient un colis qui m’appartient. Prends la Vexa, elle est à toi.”','Lena : “Ménage-la : la réparation, c’est 80 $ ici, au garage.”']},
-{t:'Conduire jusqu’au port (colis de Lena)',at:[0,-160],r:10,car:1,rw:300,b:['Mako : “Le colis ? Vide, gamin. Lena a besoin de cash, pas de marchandise.”','Sunny : “Alors on va s’en procurer… à notre façon.”']},
-{t:'S’armer : acheter un pistolet à l’Armurerie',ev:'gun',a:['Sunny : “Il me faut de quoi me faire respecter. L’Armurerie, rue principale.”'],b:['Vendeur : “Bon choix. Les munitions, 40 $ les vingt-quatre.”']},
-{t:'Braquer la supérette (arme équipée, E au comptoir)',ev:'shop',rw:200,b:['Lena (radio) : “Pas mal ! Mais la police arrive. Sème-les, puis vise plus haut : la banque.”']},
-{t:'Braquer la banque Coralis (restez au comptoir)',ev:'bank',b:['Sunny : “Le coffre est vidé. Maintenant, il faut disparaître.”']},
-{t:'Semer la police et revenir au garage',at:[-64,38],r:12,flee:1,rw:1000,b:['Lena : “Tu as réussi ! Coralis Bay va retenir ton nom, Sunny.”','FIN DU CHAPITRE 1 — explorez librement la ville.']}];
+{t:'Retrouver Lena au garage',a:['SUNNY  /  “Trois ans loin de Coralis Bay. Même air salé, mêmes néons fatigués… Lena doit être au garage.”'],at:[-64,40],r:8,rw:100,b:['LENA  /  “Sunny ! Mako garde un colis qui m’appartient. Prends la Vexa, elle est prête.”','LENA  /  “Prends-en soin. Les réparations coûtent 80 $ au garage.”']},
+{t:'Rejoindre le port avec la Vexa',at:[0,-160],r:10,car:1,rw:300,b:['MAKO  /  “Le colis ? Il n’y a plus rien à récupérer. Tu arrives trop tard.”','SUNNY  /  “Alors cette ville va devoir me donner une autre raison de rester.”']},
+{t:'Passer à l’armurerie',ev:'gun',a:['SUNNY  /  “Avant de continuer, je dois m’équiper. L’armurerie est sur l’avenue principale.”'],b:['ARMURIER  /  “C’est enregistré. Les recharges sont disponibles ici.”']},
+{t:'Récupérer la caisse de la supérette',ev:'shop',rw:200,b:['LENA  /  “La police est sur tes traces. Éloigne-toi du secteur, puis on parlera de la banque.”']},
+{t:'Atteindre la banque Coralis',ev:'bank',b:['SUNNY  /  “C’est bon. On quitte le quartier avant que toute la ville débarque.”']},
+{t:'Échapper aux recherches et rentrer au garage',at:[-64,38],r:12,flee:1,rw:1000,b:['LENA  /  “Tu as tenu bon. Ce n’est que le début, Sunny.”','CHAPITRE 01 TERMINÉ  /  Coralis Bay est désormais ouverte. Explorez la ville.']}];
 const bc=B.MeshBuilder.CreateCylinder('',{diameter:4,height:90},S);bc.material=M('#000',{emissiveColor:new C(0,.9,1),alpha:.3,disableLighting:true});bc.isPickable=false;
 function beacon(){const s=MS[mi];if(!s)return bc.setEnabled(false);const t=s.at||[PP[s.ev][0],PP[s.ev][1]-8];bc.setEnabled(true);bc.position.set(t[0],45,t[1])}
 function msg(t){const e=$('msg');e.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>e.textContent='',2800)}
