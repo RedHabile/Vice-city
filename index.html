@@ -322,9 +322,8 @@ for(let i=0;i<pd.length;i++){
  }
  const walking=o.state==='walk'||o.state==='cross'||o.state==='flee';
  if(o.state==='cross'){
-  if(o.ax)o.z+=(o.crossTarget-o.z)*Math.min(1,dt*1.25);
-  else o.x+=(o.crossTarget-o.x)*Math.min(1,dt*1.25);
-  if(Math.abs((o.ax?o.z:o.x)-o.crossTarget)<.8){o.c=o.crossTarget;o.state='walk';o.stateTime=8+R()*9}
+  o.c+=(o.crossTarget-o.c)*Math.min(1,dt*1.25);
+  if(Math.abs(o.c-o.crossTarget)<.8){o.c=o.crossTarget;o.state='walk';o.stateTime=8+R()*9}
  }
  if(walking){
   const speed=o.state==='flee'?6.4:o.state==='cross'?1.1:(o.mood==='commute'?1.9:1.35);
