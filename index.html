@@ -46,10 +46,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--f);fo
 <div class="b" id="fire" style="right:122px;bottom:140px">TIR</div>
 <div class="b" id="cm" style="right:24px;bottom:268px;width:60px;height:60px">CAM</div>
 <script>
-window.onerror=(m,s,l,c)=>{const e=document.getElementById('er');if(e){e.style.display='block';e.textContent='Erreur : '+m+' ('+l+':'+c+')'};const b=document.getElementById('boot');if(b){b.style.opacity='1';b.style.display='grid';const p=b.querySelector('p');if(p)p.textContent='Erreur de chargement : actualisez la page'}};
-window.addEventListener('unhandledrejection',e=>{const n=document.getElementById('er');if(n){n.style.display='block';n.textContent='Erreur : '+(e.reason?.message||e.reason||'chargement impossible')}});
+window.onerror=(m,s,l,c)=>{const msg='Erreur JavaScript : '+String(m)+' · ligne '+l+':'+c;const e=document.getElementById('er');if(e){e.style.display='block';e.style.zIndex='50';e.textContent=msg}const b=document.getElementById('boot');if(b){b.style.opacity='1';b.style.display='grid';const p=b.querySelector('p');if(p)p.textContent=msg}return false};
+window.addEventListener('unhandledrejection',e=>{const msg='Erreur de chargement : '+(e.reason?.message||e.reason||'cause inconnue');const n=document.getElementById('er');if(n){n.style.display='block';n.style.zIndex='50';n.textContent=msg}const b=document.getElementById('boot');if(b){b.style.display='grid';b.style.opacity='1';const p=b.querySelector('p');if(p)p.textContent=msg}});
 const U=['https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@7.0.0/babylon.js'];
-(function ld(i){if(i>=U.length){window.onerror('Babylon.js introuvable (réseau ?)',0,0,0);return}const s=document.createElement('script');s.src=U[i];s.onload=()=>boot();s.onerror=()=>ld(i+1);document.head.appendChild(s)})(0);
+let bootStarted=false;
+(function ld(i){if(i>=U.length){window.onerror('Babylon.js introuvable. Vérifie la connexion internet.',0,0,0);return}const s=document.createElement('script');s.src=U[i];s.async=true;s.onload=()=>{if(bootStarted)return;bootStarted=true;try{boot()}catch(err){console.error(err);window.onerror(err?.stack||err?.message||String(err),s.src,0,0)}};s.onerror=()=>ld(i+1);document.head.appendChild(s)})(0);
 </script>
 <script>
 function boot(){'use strict';
@@ -190,7 +191,7 @@ let jd=0;const jm=e=>{if(!jd)return;const r=$('js').getBoundingClientRect();let 
 bind($('js'),e=>{jd=1;jm(e)},jm,()=>{jd=0;K.sx=K.sy=0;$('kn').style.transform=''});
 [['gas','gas'],['brk','brk']].forEach(([i,k])=>bind($(i),()=>K[k]=1,0,()=>K[k]=0));bind($('act'),act,0,()=>{});bind($('fire'),fire,0,()=>{});bind($('cm'),()=>{cm^=1},0,()=>{});
 let lx,ly;bind($('c'),e=>{lx=e.clientX;ly=e.clientY;if(intro)endIntro()},e=>{if(!e.buttons)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(inCar&&cm)camL=cl(camL-dx*.006,-2,2);else camY-=dx*.006;camP=cl(camP+dy*.005,.05,1.1);ld=performance.now()},()=>{});
-onkeydown=e=>{const k=e.key.toLowerCase();if(intro){endIntro();return}kd[k]=1;if(k=='e')act();if(k==' ')fire();if(k=='c')cm^=1};onkeyup=e=>kd[e.key.toLowerCase()]=0;onresize=()=>E.resize();
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(intro){endIntro();return}kd[k]=1;if(k=='e')act();if(k==' ')fire();if(k=='c')cm^=1});window.addEventListener('keyup',e=>{kd[e.key.toLowerCase()]=0});window.addEventListener('resize',()=>E.resize());
 /* ciel, météo */
 function skyU(dt){const a=(T-6)/24*2*PI,d=Math.max(0,sin(a));nt=1-cl(d*2.6,0,1);const du=cl(1-Math.abs(sin(a))*4,0,1)*(1-nt*.5),m=1-rv*.4,r=.02+.53*(1-nt),g=.03+.72*(1-nt),b=.09+.86*(1-nt),cr=(r+(1-r)*du*.5)*m,cg=(g+(.5-g)*du*.4)*m,cb=(b+(.3-b)*du*.5)*m;
 S.clearColor=new B.Color4(cr,cg,cb,1);S.fogColor.set(cr,cg,cb);sun.direction.set(-cos(a),-Math.max(.2,d),-.35);sun.intensity=d*1.2*m;hemi.intensity=.18+.62*(1-nt)*m;
