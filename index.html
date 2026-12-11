@@ -280,6 +280,7 @@ async function loadCharacterModels(){
   skeleton.setEnabled(false);
   CHARACTER_MODELS.push({file,meshes,skeleton});
  }));
+ results.forEach((r,i)=>{if(r.status==='rejected')console.warn('[Vice City] Modèle avatar indisponible:',files[i],r.reason)});
  console.info('[Vice City] Personnages Quaternius chargés:',CHARACTER_MODELS.length,'/',files.length);
 }
 function boneDriver(bone){
@@ -294,8 +295,10 @@ function boneDriver(bone){
 function upgradeHuman(h,index){
  if(!h||!CHARACTER_MODELS.length||h.modelRoot)return;
  const entry=CHARACTER_MODELS[Math.abs(index)%CHARACTER_MODELS.length];
+ let oldMeshes=[];
  try{
-  h.n.getChildMeshes().forEach(m=>m.dispose(false,false));
+  oldMeshes=h.n.getChildMeshes();
+  oldMeshes.forEach(m=>{m.setEnabled(false);m.isVisible=false});
   h.n.scaling.setAll(1);
   const root=new B.TransformNode('citizen_model_'+index,S);root.parent=h.n;
   const skeleton=entry.skeleton.clone('citizen_skeleton_'+index);
@@ -308,12 +311,15 @@ function upgradeHuman(h,index){
    cloned.push(m);
   });
   if(!cloned.length)throw new Error('Aucun mesh cloné');
-  const bone=name=>skeleton.bones.find(b=>b.name.toLowerCase()===name.toLowerCase());
+  const bone=name=>skeleton.bones.find(v=>v.name.toLowerCase()===name.toLowerCase());
   h.lg=[boneDriver(bone('thigh_l')),boneDriver(bone('thigh_r'))];
   h.ar=[boneDriver(bone('upperarm_l')),boneDriver(bone('upperarm_r'))];
   h.head=boneDriver(bone('Head'));
   h.modelRoot=root;h.modelSkeleton=skeleton;h.modelMeshes=cloned;
- }catch(err){console.warn('[Vice City] Avatar 3D de secours conservé:',err)}
+ }catch(err){
+  oldMeshes.forEach(m=>{m.setEnabled(true);m.isVisible=true});
+  console.warn('[Vice City] Avatar 3D de secours conservé:',err);
+ }
 }
 function placeCityModel(o,x,z,i,j,sx,sz){
  const seed=Math.abs(i*17+j*31+(sx>0?7:0)+(sz>0?13:0));
