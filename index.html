@@ -33,6 +33,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--f);fo
 #boot .bar{height:4px;margin-top:22px;border-radius:9px;background:linear-gradient(90deg,#18c9ef,#fff,#18c9ef);background-size:200% 100%;animation:loadbar 1.3s linear infinite}
 @keyframes loadbar{to{background-position:-200% 0}}
 @media(max-width:600px){#hud{left:7px;right:7px;gap:4px}#hud>b,#hud>span{padding:7px 8px;font-size:10px}#mt{max-width:38%}#js{left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:132px;height:132px}#kn{left:41px;top:41px}#gas{right:14px!important;bottom:20px!important;width:96px!important;height:96px!important}#brk{right:120px!important;bottom:20px!important;width:72px!important;height:72px!important}#act{right:14px!important;bottom:132px!important;width:68px!important;height:68px!important}#fire{right:94px!important;bottom:118px!important;width:68px!important;height:68px!important}#cm{right:14px!important;bottom:216px!important}}
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+html,body{font-family:Inter,system-ui,-apple-system,sans-serif}
+#hud>b,#hud>span{font-family:'Barlow Condensed',Inter,sans-serif;font-weight:800;letter-spacing:.045em;font-size:clamp(14px,1.8vw,20px);border-radius:10px;background:linear-gradient(145deg,#102b3eeb,#07131fea);border:1px solid #8adfff55;box-shadow:0 6px 22px #0007,inset 0 1px #ffffff25}
+#mt{font-family:Inter,system-ui,sans-serif;font-size:clamp(12px,1.25vw,16px)!important;font-weight:700}
+#msg{font-family:'Barlow Condensed',Inter,sans-serif;font-size:clamp(18px,2.2vw,26px);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#dl{font-family:Inter,system-ui,sans-serif;font-size:clamp(13px,1.5vw,17px);font-weight:600;line-height:1.6;border-radius:16px;padding:18px 22px;background:linear-gradient(150deg,#071827f5,#123149f0);border:1px solid #68dfff80;box-shadow:0 18px 55px #0009,inset 0 1px #ffffff22}
+#dl::before{content:'CORALIS BAY  /  TRANSMISSION';display:block;margin-bottom:8px;color:#75dff5;font:800 10px 'Barlow Condensed',sans-serif;letter-spacing:.18em}
+.b{font-family:'Barlow Condensed',Inter,sans-serif;font-size:16px;letter-spacing:.09em;border:1px solid #9de8ff88;background:linear-gradient(145deg,#173b52ed,#061321f0);box-shadow:0 9px 28px #0008,inset 0 1px #ffffff38}
+#js{border:1px solid #a6eaff66;box-shadow:inset 0 0 30px #000a,0 8px 26px #0006}
+@media(max-width:600px){#dl{width:min(92vw,460px);bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:13px}#msg{top:calc(58px + env(safe-area-inset-top,0px))}}
 @media(hover:hover) and (pointer:fine){#js,.b{opacity:.82}}
 </style></head><body>
 <div id="boot"><div class="panel"><h1>VICE CITY REBORN</h1><p>Chargement de Coralis Bay</p><div class="bar"></div></div></div>
@@ -113,7 +123,7 @@ const ar=[-1,1].map(side=>{const p=new B.TransformNode('',S);p.parent=n;p.positi
 sp(0,1.48,.18,.16,.09,.04,mc(['#f2eee5','#e7c56d','#a7d8d8','#dfd8ca'][style%4]));
 const bag=pb(.28,.38,.16,-.37,1.18,-.22,mc('#55402e'));bag.rotation.z=-.08;
 const gn=pb(.08,.16,.4,0,-.62,.2,DK,ar[1]);gn.setEnabled(false);
-return{n,lg,ar,gn,style,bag};
+return{n,lg,ar,gn,style,bag,head:hd};
 }
 /* voiture */
 /* voiture */
@@ -290,11 +300,55 @@ c.h+=na(c.d*PI/2-c.h)*Math.min(1,dt*5);if(Math.abs(c.x)>214||Math.abs(c.z)>214||
 if(inCar){const dx=c.x-car.x,dz=c.z-car.z,d=H(dx,dz);if(d<2.8){const im=Math.abs(car.v);if(im>3&&car.cd<=0){hurt(car,im*.9);hurt(c,im*.9);dust.emitter.set(c.x,.5,c.z);dust.manualEmitCount=15;burst((c.x+car.x)/2,.8,(c.z+car.z)/2,40);deb(c.x,.9,c.z,6,DBM[0],.25);noise(.3,.5)}c.x+=dx/d*(2.8-d);c.z+=dz/d*(2.8-d);car.v*=.6;c.v=0}}
 vis(c,dt,0)}}
 const PC=['#c0392b','#2e86c1','#27ae60','#f1c40f','#8e44ad','#ecf0f1','#e67e22'];
-function rp(o){const ax=R()<.5,k=cl(Math.round((ax?pos.z:pos.x)/P)+((R()*5)|0)-2,-3,3);o.ax=ax;o.c=k*P+(R()<.5?-24:24);o.a=cl((ax?pos.x:pos.z)+(R()-.5)*160,-210,210);o.dir=R()<.5?-1:1;o.dn=0;o.ph=R()*6;o.x=o.z=0}
+function rp(o){const ax=R()<.5,k=cl(Math.round((ax?pos.z:pos.x)/P)+((R()*5)|0)-2,-3,3);o.ax=ax;o.c=k*P+(R()<.5?-24:24);o.a=cl((ax?pos.x:pos.z)+(R()-.5)*160,-210,210);o.dir=R()<.5?-1:1;o.dn=0;o.ph=R()*6;o.x=o.z=0;o.state='walk';o.stateTime=5+R()*11;o.crossTarget=0;o.look=0}
 for(let i=0;i<22;i++){const o={h:human(PC[i%7],i%4)};rp(o);o.brain='walk';o.wait=R()*3;o.mood=i%5===0?'social':i%4===0?'phone':'commute';pd.push(o)}
-function pdU(dt){for(const o of pd){const n=o.h.n;if(o.dn>0){o.dn-=dt;if(o.dn<=0){rp(o);n.rotation.x=0;n.position.y=.06}continue}
-const fl=(inCar&&Math.abs(car.v)>8&&H(o.x-car.x,o.z-car.z)<14)||(w>1&&H(o.x-pos.x,o.z-pos.z)<25);if(fl)o.dir=(o.ax?o.x>pos.x:o.z>pos.z)?1:-1;o.a+=o.dir*(fl?4.5:1.6)*dt;o.ph+=dt*(fl?12:7);if(Math.abs(o.a)>212)o.dir*=-1;o.x=o.ax?o.a:o.c;o.z=o.ax?o.c:o.a;n.position.set(o.x,.06,o.z);n.rotation.y=o.ax?(o.dir>0?PI/2:-PI/2):(o.dir>0?0:PI);const s=sin(o.ph)*.6;o.h.lg[0].rotation.x=s;o.h.lg[1].rotation.x=-s;o.h.ar[0].rotation.x=-s;o.h.ar[1].rotation.x=s;
-if(H(o.x-pos.x,o.z-pos.z)>120)rp(o);else if(inCar&&Math.abs(car.v)>3.5&&H(o.x-car.x,o.z-car.z)<2.2){o.dn=6;n.rotation.x=-1.5;n.position.y=.3;money+=15;if(!w)w=1;noise(.2,.3)}}}
+function pdU(dt){
+for(let i=0;i<pd.length;i++){
+ const o=pd[i],n=o.h.n;
+ if(o.dn>0){o.dn-=dt;if(o.dn<=0){rp(o);n.rotation.x=0;n.position.y=.06}continue}
+ const danger=(inCar&&Math.abs(car.v)>9&&H(o.x-car.x,o.z-car.z)<18)||(w>1&&H(o.x-pos.x,o.z-pos.z)<27);
+ if(danger&&o.state!=='flee'){o.state='flee';o.stateTime=2.8;o.dir=(o.ax?o.x>pos.x:o.z>pos.z)?1:-1}
+ o.stateTime-=dt;
+ if(o.stateTime<=0){
+  if(o.state==='flee'){o.state='walk';o.stateTime=5+R()*9}
+  else if(o.state==='phone'||o.state==='chat'){o.state='walk';o.stateTime=6+R()*10;o.h.head.rotation.x=0}
+  else if(o.mood==='phone'&&R()<.28){o.state='phone';o.stateTime=2+R()*2.5;o.h.head.rotation.x=.28;o.h.ar[0].rotation.x=-.8}
+  else if(R()<.12){o.state='cross';o.stateTime=2.8;o.crossTarget=-(Math.sign(o.c)||1)*24}
+  else{o.state='walk';o.stateTime=7+R()*12}
+ }
+ if(o.state==='walk'&&o.mood==='social'&&R()<.025){
+  const friend=pd.find((p,j)=>j!==i&&p.mood==='social'&&p.state==='walk'&&H(p.x-o.x,p.z-o.z)<4.2);
+  if(friend){o.state='chat';o.stateTime=2.4;o.look=Math.atan2(friend.x-o.x,friend.z-o.z);n.rotation.y=o.look}
+ }
+ const walking=o.state==='walk'||o.state==='cross'||o.state==='flee';
+ if(o.state==='cross'){
+  if(o.ax)o.z+=(o.crossTarget-o.z)*Math.min(1,dt*1.25);
+  else o.x+=(o.crossTarget-o.x)*Math.min(1,dt*1.25);
+  if(Math.abs((o.ax?o.z:o.x)-o.crossTarget)<.8){o.c=o.crossTarget;o.state='walk';o.stateTime=8+R()*9}
+ }
+ if(walking){
+  const speed=o.state==='flee'?6.4:o.state==='cross'?1.1:(o.mood==='commute'?1.9:1.35);
+  o.a+=o.dir*speed*dt;
+  if(Math.abs(o.a)>214){o.dir*=-1;o.a=cl(o.a,-214,214)}
+ }
+ o.x=o.ax?o.a:o.c;o.z=o.ax?o.c:o.a;
+ if(inCar&&Math.abs(car.v)>7&&H(o.x-car.x,o.z-car.z)<7){
+  const away=Math.atan2(o.x-car.x,o.z-car.z);
+  if(o.ax)o.c+=Math.sign(sin(away))*dt*1.8;else o.c+=Math.sign(cos(away))*dt*1.8;
+ }
+ n.position.set(o.x,.06,o.z);
+ if(o.state!=='chat'&&o.state!=='phone')n.rotation.y=o.ax?(o.dir>0?PI/2:-PI/2):(o.dir>0?0:PI);
+ o.ph+=dt*(walking?9:2.2);const swing=walking?sin(o.ph)*.62:0;
+ o.h.lg[0].rotation.x=swing;o.h.lg[1].rotation.x=-swing;
+ o.h.ar[0].rotation.x=o.state==='phone'?-1.0:-swing*.65;
+ o.h.ar[1].rotation.x=o.state==='phone'?.45:swing*.65;
+ if(o.state==='chat')o.h.head.rotation.y=sin(clk*2+i)*.12;
+ else if(o.state==='phone')o.h.head.rotation.x=.24+sin(clk*3+i)*.035;
+ else{o.h.head.rotation.x=0;o.h.head.rotation.y=sin(clk*1.4+i)*.06}
+ if(H(o.x-pos.x,o.z-pos.z)>145)rp(o);
+ else if(inCar&&Math.abs(car.v)>3.5&&H(o.x-car.x,o.z-car.z)<2.2){o.dn=6;n.rotation.x=-1.5;n.position.y=.3;money+=15;if(!w)w=1;noise(.2,.3)}
+}
+}
 function cpU(dt){const want=w?Math.min(w+1,4):0;cd2-=dt;
 if(cops.length<want&&cd2<0){cd2=2;const c=mkCar('#f2f2f2',0),a=R()*6.28,lb=B.MeshBuilder.CreateBox('',{width:.9,height:.14,depth:.3},S);c.x=cl(pos.x+sin(a)*100,-205,205);c.z=cl(pos.z+cos(a)*100,-205,205);c.h=a+PI;c.lbm=M('#f00',{emissiveColor:new C(1,0,0)});lb.position.set(0,1.58,-.2);lb.material=c.lbm;lb.parent=c.ch;cops.push(c)}
 if(!w)while(cops.length)cops.pop().n.dispose();
