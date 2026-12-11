@@ -109,7 +109,7 @@ function deb(x,y,z,n,mat,sz){for(let k=0;k<n;k++){const d=PX[(di++)%50],s=sz*(.4
 function pxU(dt){for(const d of PX){if(!d.on)continue;d.vy-=20*dt;const m=d.m;m.position.x+=d.vx*dt;m.position.y+=d.vy*dt;m.position.z+=d.vz*dt;m.rotation.x+=d.vz*dt;m.rotation.z-=d.vx*dt;if(m.position.y<.1){m.position.y=.1;d.vy*=-.3;d.vx*=.6;d.vz*=.6;if(Math.abs(d.vy)<1){d.on=0}}}}
 /* personnage */
 function human(c,style=0){
-const n=new B.TransformNode('citizen',S),pb=(w,h,d,x,y,z,m,p)=>{const q=B.MeshBuilder.CreateBox('',{width:w,height:h,depth:d},S);q.position.set(x,y,z);q.material=m;q.parent=p||n;return q},sp=(x,y,z,sx,sy,sz,m,p=n)=>{const q=B.MeshBuilder.CreateSphere('',{diameter:1,segments:10},S);q.position.set(x,y,z);q.scaling.set(sx,sy,sz);q.material=m;q.parent=p;return q};
+const n=new B.TransformNode('citizen',S);n.scaling.setAll(.86);const pb=(w,h,d,x,y,z,m,p)=>{const q=B.MeshBuilder.CreateBox('',{width:w,height:h,depth:d},S);q.position.set(x,y,z);q.material=m;q.parent=p||n;return q},sp=(x,y,z,sx,sy,sz,m,p=n)=>{const q=B.MeshBuilder.CreateSphere('',{diameter:1,segments:10},S);q.position.set(x,y,z);q.scaling.set(sx,sy,sz);q.material=m;q.parent=p;return q};
 const skin=['#d9a47e','#8b5a3c','#f0c39b','#bd805e'][style%4],shirt=c,pants=['#202a39','#28242b','#34404a','#473d35'][style%4],shoe=mc('#17191c'),hair=['#24170f','#14151a','#6b4328','#3a2b23'][style%4];
 const torso=sp(0,1.18,0,.62,.78,.34,mc(shirt));pb(.34,.13,.36,0,1.52,0,mc(shirt));
 const neck=sp(0,1.58,0,.18,.2,.18,mc(skin));
@@ -247,7 +247,7 @@ function busShelter(a,x,z){
  bx(a,13,x,1.55,z-1.02,6.4,2.25,.08);bx(a,9,x, .72,z+.35,4.2,.18,.55);
  bx(a,11,x,3.15,z-1.1,2.2,.55,.12);
 }
-let CITY_MODELS=[],TRAFFIC_MODELS=[];
+let CITY_MODELS=[],TRAFFIC_MODELS=[],CHARACTER_MODELS=[];
 async function loadCityModels(){
  if(!B.SceneLoader||!B.SceneLoader.ImportMeshAsync)return;
  const files=['building-a.glb','building-h.glb','building-n.glb'];
@@ -264,9 +264,56 @@ async function loadCityModels(){
   const parts=result.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
   if(!parts.length)throw new Error('Modèle véhicule vide: '+file);
   parts.forEach(m=>{m.setEnabled(false);m.isVisible=false;m.isPickable=false});
-  TRAFFIC_MODELS.push({parts,file,scale:1.3});
+  TRAFFIC_MODELS.push({parts,file,scale:[1.4,1.45,1.75]});
  }));
  console.info('[Vice City] Modèles CC0 chargés:',CITY_MODELS.length,'bâtiments,',TRAFFIC_MODELS.length,'véhicules');
+}
+async function loadCharacterModels(){
+ if(!B.SceneLoader||!B.SceneLoader.ImportMeshAsync)return;
+ const files=['Regular_Male_FullBody.gltf','Regular_Female_FullBody.gltf'];
+ const results=await Promise.allSettled(files.map(async file=>{
+  const r=await B.SceneLoader.ImportMeshAsync(null,'assets/characters/',file,S);
+  const meshes=r.meshes.filter(m=>m.getTotalVertices&&m.getTotalVertices()>0);
+  const skeleton=r.skeletons&&r.skeletons[0];
+  if(!meshes.length||!skeleton)throw new Error('Personnage riggé incomplet: '+file);
+  meshes.forEach(m=>{m.setEnabled(false);m.isVisible=false;m.isPickable=false});
+  skeleton.setEnabled(false);
+  CHARACTER_MODELS.push({file,meshes,skeleton});
+ }));
+ console.info('[Vice City] Personnages Quaternius chargés:',CHARACTER_MODELS.length,'/',files.length);
+}
+function boneDriver(bone){
+ if(!bone)return{rotation:{x:0,y:0,z:0}};
+ const e={x:0,y:0,z:0},rotation={};
+ for(const axis of ['x','y','z'])Object.defineProperty(rotation,axis,{get:()=>e[axis],set:v=>{
+  e[axis]=v;
+  if(bone.setRotationQuaternion)bone.setRotationQuaternion(B.Quaternion.RotationYawPitchRoll(e.y,e.x,e.z),B.Space.LOCAL);
+ }});
+ return{rotation};
+}
+function upgradeHuman(h,index){
+ if(!h||!CHARACTER_MODELS.length||h.modelRoot)return;
+ const entry=CHARACTER_MODELS[Math.abs(index)%CHARACTER_MODELS.length];
+ try{
+  h.n.getChildMeshes().forEach(m=>m.dispose(false,false));
+  h.n.scaling.setAll(1);
+  const root=new B.TransformNode('citizen_model_'+index,S);root.parent=h.n;
+  const skeleton=entry.skeleton.clone('citizen_skeleton_'+index);
+  skeleton.setEnabled(true);
+  const cloned=[];
+  entry.meshes.forEach((src,j)=>{
+   const m=src.clone('citizen_mesh_'+index+'_'+j,root,true);
+   if(!m)return;
+   m.parent=root;m.setEnabled(true);m.isVisible=true;m.isPickable=false;m.skeleton=skeleton;
+   cloned.push(m);
+  });
+  if(!cloned.length)throw new Error('Aucun mesh cloné');
+  const bone=name=>skeleton.bones.find(b=>b.name.toLowerCase()===name.toLowerCase());
+  h.lg=[boneDriver(bone('thigh_l')),boneDriver(bone('thigh_r'))];
+  h.ar=[boneDriver(bone('upperarm_l')),boneDriver(bone('upperarm_r'))];
+  h.head=boneDriver(bone('Head'));
+  h.modelRoot=root;h.modelSkeleton=skeleton;h.modelMeshes=cloned;
+ }catch(err){console.warn('[Vice City] Avatar 3D de secours conservé:',err)}
 }
 function placeCityModel(o,x,z,i,j,sx,sz){
  const seed=Math.abs(i*17+j*31+(sx>0?7:0)+(sz>0?13:0));
@@ -288,7 +335,7 @@ function applyTrafficModel(c,i){
   m.setEnabled(true);m.isVisible=true;m.isPickable=false;m.parent=c.visualRoot;
   if(m.name.toLowerCase().includes('wheel'))c.visualWheels.push(m);
  });
- c.visualRoot.scaling.setAll(entry.scale);
+ c.visualRoot.scaling.set(entry.scale[0],entry.scale[1],entry.scale[2]);
 }
 function placeCityModel(o,x,z,i,j,sx,sz){
  const seed=Math.abs(i*17+j*31+(sx>0?7:0)+(sz>0?13:0));
@@ -309,7 +356,7 @@ if(zn==='d'&&R()<.3)busShelter(a,cx+(R()<.5?-18:18),cz+20);
 if(po){const sx=cx,sz=cz-12,k=po[0];bx(a,3,sx,0,sz+8,24,7,.6);bx(a,3,sx-12,0,sz,.6,7,16);bx(a,3,sx+12,0,sz,.6,7,16);bx(a,3,sx-7.5,0,sz-8,9,7,.6);bx(a,3,sx+7.5,0,sz-8,9,7,.6);bx(a,3,sx,5,sz-8,6,2,.6);bx(a,4,sx,7,sz,25,.5,17);bx(a,4,sx,0,sz+2.5,9,1.1,1.4);bx(a,10,sx-8,0,sz+4,1.4,2.4,9);bx(a,11,sx+8,0,sz+4,1.4,2.4,9);
 ad(sx,sz+8,24,.6);ad(sx-12,sz,.6,16);ad(sx+12,sz,.6,16);ad(sx-7.5,sz-8,9,.6);ad(sx+7.5,sz-8,9,.6);ad(sx,sz+2.5,9,1.4);
 const sg=B.MeshBuilder.CreatePlane('',{width:12,height:2.2},S);sg.position.set(sx,8.4,sz-8.4);sg.material=SGM[k]||(SGM[k]=M('#000',{emissiveTexture:DT(512,96,x=>{x.fillStyle=po[2];x.fillRect(0,0,512,96);x.fillStyle='#fff';x.font='bold 50px sans-serif';x.textAlign='center';x.fillText(po[1],256,66)}),disableLighting:true}));o.ms.push(sg);
-const cc=human(k=='bank'?'#223355':k=='gun'?'#553322':'#cc3333');cc.n.position.set(sx,.06,sz+4.4);cc.n.rotation.y=PI;o.nd.push(cc.n);POS[k]={k,x:sx,z:sz+.5,h:cc,cd:0}}
+const cc=human(k=='bank'?'#223355':k=='gun'?'#553322':'#cc3333');upgradeHuman(cc,100+Object.keys(POS).length);cc.n.position.set(sx,.06,sz+4.4);cc.n.rotation.y=PI;o.nd.push(cc.n);POS[k]={k,x:sx,z:sz+.5,h:cc,cd:0}}
 a.forEach((l,k)=>{if(l.length){const m=B.Mesh.MergeMeshes(l,true,true);m.material=BM[k];m.freezeWorldMatrix();m.isPickable=false;o.ms.push(m);if(k<2)RL.push(m)}});return o}
 function stream(all){const bi=Math.round(pos.x/P),bj=Math.round(pos.z/P);let ch=0;
 for(const[k,b]of BK){const[i,j]=k.split(',').map(Number);if(Math.max(Math.abs(i-bi),Math.abs(j-bj))>RAD+1){b.ms.forEach(m=>{const x=RL.indexOf(m);if(x>=0)RL.splice(x,1);m.dispose()});b.ls.forEach(l=>l.n.dispose());b.nd.forEach(n=>n.dispose());if(PO[k])delete POS[PO[k][0]];BK.delete(k);ch=1}}
@@ -460,5 +507,5 @@ hu-=dt;if(hu<=0){hu=.15;$('mo').textContent='$'+money+(gun?'  🔫'+ammo:'');$('
 $('sp').textContent=(inCar?Math.round(Math.abs(car.v)*3.6)+' km/h  ❤'+Math.round(car.hp)+'%  ':'')+String(T|0).padStart(2,'0')+':'+String((T%1)*60|0).padStart(2,'0');$('gas').style.display=$('brk').style.display=inCar?'flex':'none';$('fire').style.display=!inCar&&gun?'flex':'none';car.roof.isVisible=!(inCar&&cm)}}
 setInterval(()=>{const f=E.getFps();if(f<28&&Q<2.4)Q+=.2;else if(f>57&&Q>1.2)Q-=.1;E.setHardwareScalingLevel(Q);RAD=Q>2?1:2;if(pipe)pipe.bloomEnabled=Q<1.9},2500);
 setInterval(()=>{if(!intro&&!w)save()},8000);
-await loadCityModels();tr.forEach((c,i)=>applyTrafficModel(c,i));stream(1);S.onBeforeRenderObservable.add(()=>upd(Math.min(E.getDeltaTime()/1000,.05)));E.runRenderLoop(()=>S.render());document.addEventListener('visibilitychange',()=>{if(!document.hidden){E.resize();if(AC&&AC.state==='suspended')AC.resume()}});window.addEventListener('pagehide',save);$('boot').querySelector('p').textContent='Ville chargée · touchez pour entrer';}
+await loadCityModels();await loadCharacterModels();pd.forEach((p,i)=>upgradeHuman(p.h,i));upgradeHuman(pl,0);tr.forEach((c,i)=>applyTrafficModel(c,i));stream(1);S.onBeforeRenderObservable.add(()=>upd(Math.min(E.getDeltaTime()/1000,.05)));E.runRenderLoop(()=>S.render());document.addEventListener('visibilitychange',()=>{if(!document.hidden){E.resize();if(AC&&AC.state==='suspended')AC.resume()}});window.addEventListener('pagehide',save);$('boot').querySelector('p').textContent='Ville chargée · touchez pour entrer';}
 </script></body></html>
