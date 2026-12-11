@@ -60,10 +60,10 @@ window.onerror=(m,s,l,c)=>{const msg='Erreur JavaScript : '+String(m)+' · ligne
 window.addEventListener('unhandledrejection',e=>{const msg='Erreur de chargement : '+(e.reason?.message||e.reason||'cause inconnue');const n=document.getElementById('er');if(n){n.style.display='block';n.style.zIndex='50';n.textContent=msg}const b=document.getElementById('boot');if(b){b.style.display='grid';b.style.opacity='1';const p=b.querySelector('p');if(p)p.textContent=msg}});
 const U=['https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@7.0.0/babylon.js'];
 let bootStarted=false;
-(function ld(i){if(i>=U.length){window.onerror('Babylon.js introuvable. Vérifie la connexion internet.',0,0,0);return}const s=document.createElement('script');s.src=U[i];s.async=true;s.onload=()=>{if(bootStarted)return;bootStarted=true;try{boot()}catch(err){console.error(err);window.onerror(err?.stack||err?.message||String(err),s.src,0,0)}};s.onerror=()=>ld(i+1);document.head.appendChild(s)})(0);
+(function ld(i){if(i>=U.length){window.onerror('Babylon.js introuvable. Vérifie la connexion internet.',0,0,0);return}const s=document.createElement('script');s.src=U[i];s.async=true;s.onload=()=>{if(bootStarted)return;bootStarted=true;const l=document.createElement('script');l.src='https://cdn.jsdelivr.net/npm/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js';l.onload=()=>boot().catch(err=>window.onerror(err?.stack||err?.message||String(err),s.src,0,0));l.onerror=()=>boot().catch(err=>window.onerror(err?.stack||err?.message||String(err),s.src,0,0));document.head.appendChild(l)};s.onerror=()=>ld(i+1);document.head.appendChild(s)})(0);
 </script>
 <script>
-function boot(){'use strict';
+async function boot(){'use strict';
 const B=BABYLON,V=B.Vector3,C=B.Color3,R=Math.random,PI=Math.PI,sin=Math.sin,cos=Math.cos,H=Math.hypot,P=64,cl=(a,b,c)=>Math.max(b,Math.min(c,a)),na=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI,$=i=>document.getElementById(i),K={sx:0,sy:0,gas:0,brk:0},kd={};
 if(!B.Engine.isSupported()){msg('WebGL indisponible sur ce navigateur');$('boot').querySelector('p').textContent='Ce navigateur ne prend pas en charge la 3D';return}
 let E;try{E=new B.Engine($('c'),true,{powerPreference:'high-performance',preserveDrawingBuffer:false,stencil:true});}catch(err){$('boot').querySelector('p').textContent='Impossible de démarrer le moteur 3D';throw err}
@@ -247,10 +247,33 @@ function busShelter(a,x,z){
  bx(a,13,x,1.55,z-1.02,6.4,2.25,.08);bx(a,9,x, .72,z+.35,4.2,.18,.55);
  bx(a,11,x,3.15,z-1.1,2.2,.55,.12);
 }
+let CITY_MODELS=[];
+async function loadCityModels(){
+ if(!B.SceneLoader||!B.SceneLoader.ImportMeshAsync)return;
+ const files=['building-a.glb','building-h.glb','building-n.glb'];
+ const loaded=await Promise.allSettled(files.map(async file=>{
+  const result=await B.SceneLoader.ImportMeshAsync(null,'assets/city/',file,S);
+  const mesh=result.meshes.find(m=>m.getTotalVertices&&m.getTotalVertices()>0);
+  if(!mesh)throw new Error('Modèle vide: '+file);
+  mesh.setEnabled(false);mesh.isVisible=false;mesh.isPickable=false;
+  CITY_MODELS.push({mesh,file,scale:file==='building-n.glb'?6.5:14.5});
+ }));
+ const ok=loaded.filter(x=>x.status==='fulfilled').length;
+ console.info('[Vice City] Modèles urbains CC0 chargés:',ok,'/',files.length);
+}
+function placeCityModel(o,x,z,i,j,sx,sz){
+ const seed=Math.abs(i*17+j*31+(sx>0?7:0)+(sz>0?13:0));
+ const entry=CITY_MODELS[seed%CITY_MODELS.length];
+ const m=entry.mesh.clone('city_'+i+'_'+j+'_'+sx+'_'+sz);
+ m.setEnabled(true);m.isVisible=true;m.isPickable=false;m.checkCollisions=false;
+ m.position.set(x,0,z);m.scaling.setAll(entry.scale);
+ m.rotation.y=((seed%4)*PI/2);
+ o.ms.push(m);ad(x,z,15,15);
+}
 function load(i,j){const a=BM.map(_=>[]),cx=i*P,cz=j*P,o={ms:[],ls:[],nd:[],col:[]},zn=i==3?'b':j==-3?'p':Math.abs(i)<2&&Math.abs(j)<2?'d':'r',po=PO[i+','+j],ad=(x,z,w,d)=>o.col.push({a:x-w/2,b:x+w/2,c:z-d/2,d:z+d/2});
 bx(a,{b:6,p:9,r:5,d:3}[zn],cx,0,cz,50,.1,50);
 for(const sx of[-1,1])for(const sz of[-1,1]){const x=cx+sx*12.5,z=cz+sz*12.5;if(po&&sz<0)continue;
-if(zn=='d')((i+j)&1)&&sx>0&&sz>0?pk(a,x,z):tw(a,ad,x,z);else if(zn=='r')hs(a,ad,x,z);else if(zn=='p')port(a,ad,x,z,sx>0&&sz>0);else palm(a,x+R()*4,z+R()*4)}
+if(CITY_MODELS.length&&zn!=='p'&&zn!=='b'&&(zn==='d'||Math.abs(i+j+sx+sz)%3!==0))placeCityModel(o,x,z,i,j,sx,sz);else if(zn=='d')((i+j)&1)&&sx>0&&sz>0?pk(a,x,z):tw(a,ad,x,z);else if(zn=='r')hs(a,ad,x,z);else if(zn=='p')port(a,ad,x,z,sx>0&&sz>0);else palm(a,x+R()*4,z+R()*4)}
 for(const[x,z]of[[-24,-16],[24,16],[-24,16],[24,-16]])lamp(o,cx+x,cz+z);bin(o,cx+8,cz-23.5);bin(o,cx-9,cz+23.5);
 if(R()<.72)streetFurniture(a,cx+(R()<.5?-18:18),cz+(R()<.5?-20:20));
 if(zn==='d'&&R()<.3)busShelter(a,cx+(R()<.5?-18:18),cz+20);
@@ -408,5 +431,5 @@ hu-=dt;if(hu<=0){hu=.15;$('mo').textContent='$'+money+(gun?'  🔫'+ammo:'');$('
 $('sp').textContent=(inCar?Math.round(Math.abs(car.v)*3.6)+' km/h  ❤'+Math.round(car.hp)+'%  ':'')+String(T|0).padStart(2,'0')+':'+String((T%1)*60|0).padStart(2,'0');$('gas').style.display=$('brk').style.display=inCar?'flex':'none';$('fire').style.display=!inCar&&gun?'flex':'none';car.roof.isVisible=!(inCar&&cm)}}
 setInterval(()=>{const f=E.getFps();if(f<28&&Q<2.4)Q+=.2;else if(f>57&&Q>1.2)Q-=.1;E.setHardwareScalingLevel(Q);RAD=Q>2?1:2;if(pipe)pipe.bloomEnabled=Q<1.9},2500);
 setInterval(()=>{if(!intro&&!w)save()},8000);
-stream(1);S.onBeforeRenderObservable.add(()=>upd(Math.min(E.getDeltaTime()/1000,.05)));E.runRenderLoop(()=>S.render());document.addEventListener('visibilitychange',()=>{if(!document.hidden){E.resize();if(AC&&AC.state==='suspended')AC.resume()}});window.addEventListener('pagehide',save);$('boot').querySelector('p').textContent='Ville chargée · touchez pour entrer';}
+await loadCityModels();stream(1);S.onBeforeRenderObservable.add(()=>upd(Math.min(E.getDeltaTime()/1000,.05)));E.runRenderLoop(()=>S.render());document.addEventListener('visibilitychange',()=>{if(!document.hidden){E.resize();if(AC&&AC.state==='suspended')AC.resume()}});window.addEventListener('pagehide',save);$('boot').querySelector('p').textContent='Ville chargée · touchez pour entrer';}
 </script></body></html>
